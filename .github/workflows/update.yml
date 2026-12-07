@@ -109,5 +109,11 @@ jobs:
           if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
           waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 20 --json status --jq '[.[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or .status=="requested")] | length')
           if [ "$waiting" -gt 0 ]; then echo "すでに次の実行が待っています"; exit 0; fi
-          gh workflow run update.yml -R "$GITHUB_REPOSITORY" --ref main
-          echo "次の実行を予約しました"
+          # GitHub側の一時的なエラー(500など)で予約に失敗することがあるので、間をあけて何度か試す
+          for i in 1 2 3 4 5 6; do
+            if gh workflow run update.yml -R "$GITHUB_REPOSITORY" --ref main; then echo "次の実行を予約しました"; exit 0; fi
+            echo "予約に失敗しました(${i}回目)。少し待ってやり直します"
+            sleep $(( i * 20 ))
+          done
+          echo "::error::次の実行を予約できませんでした(予備の定時実行で再開します)"
+          exit 1
