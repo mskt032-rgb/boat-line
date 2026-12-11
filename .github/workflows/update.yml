@@ -107,7 +107,9 @@ jobs:
             wait=$(( STARTED_AT + 600 - $(date +%s) ))
           fi
           if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
-          waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 20 --json status --jq '[.[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or .status=="requested")] | length')
+          # 待ち状態のまま動かなくなった古い実行(GitHub側の不具合)は数えない。20分以内に作られたものだけを見る
+          since=$(date -u -d '20 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 20 --json status,createdAt --jq "[.[] | select(.status==\"queued\" or .status==\"pending\" or .status==\"waiting\" or .status==\"requested\") | select(.createdAt > \"$since\")] | length")
           if [ "$waiting" -gt 0 ]; then echo "すでに次の実行が待っています"; exit 0; fi
           # GitHub側の一時的なエラー(500など)で予約に失敗することがあるので、間をあけて何度か試す
           for i in 1 2 3 4 5 6; do
