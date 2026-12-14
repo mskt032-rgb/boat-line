@@ -1,0 +1,32 @@
+name: 一回きりの出走表取得
+# 会話で頼まれたときだけ手動で動かす(翌日の出走表など)。保存はせず、ログに出すだけ
+on:
+  workflow_dispatch:
+    inputs:
+      date: { description: '日付 YYYYMMDD', required: true }
+      jcd: { description: '場コード 01〜24', required: true }
+permissions:
+  contents: read
+concurrency:
+  group: boatline-peek
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci --no-audit --no-fund
+      - name: 保存済みの選手データを読み込む(取り直しを減らすため)
+        run: |
+          mkdir -p store
+          if git ls-remote --exit-code origin refs/heads/data >/dev/null 2>&1; then
+            git fetch -q --depth 1 origin data
+            git archive FETCH_HEAD data/racers | tar -x -C store
+          fi
+      - name: 取得
+        env:
+          D: ${{ inputs.date }}
+          J: ${{ inputs.jcd }}
+        run: node scraper/peek.mjs "$D" "$J" store
