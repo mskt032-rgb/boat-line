@@ -59,7 +59,7 @@ export async function defaultFetchText(url) {
 }
 
 export async function runOnce({
-  store, now = Date.now(), fetchText = defaultFetchText, maxRequests = 160, intervalMs = 3000,
+  store, now = Date.now(), fetchText = defaultFetchText, maxRequests = 160, intervalMs = 5000, // 12/13〜14に403が4回続いたため、1リクエストごとの間隔を3秒→5秒に広げた
   timeBudgetMs = 8 * 60000, watchUntilMs = null, archiveDir = null, watchMaxRequests = 40, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clock = () => Date.now(),
 }) {
   const startedAt = clock();
