@@ -600,4 +600,12 @@ function route() {
   return viewHome(null);
 }
 window.addEventListener('hashchange', route);
+// ホーム画面のアプリは裏に回ると止まり、戻ったときに古い「更新 HH:MM」や画面が残る。
+// 2分以上離れていたら、戻ったときにすぐ最新のデータで描き直す
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 120000) { cache.clear(); route(); } else checkStale();
+});
+window.addEventListener('pageshow', (e) => { if (e.persisted) { cache.clear(); route(); } });
 route();
