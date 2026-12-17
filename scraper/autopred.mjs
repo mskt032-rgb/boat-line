@@ -19,7 +19,9 @@ export function recordAutoPredictions(vdoc, date, nowMs, getRacer = () => null) 
     if (!pred.ok) continue;
     const odds = race.odds?.status === 'ok' ? race.odds.data.odds : null;
     const bets = {};
-    for (const [k, ex] of [['on', true], ['off', false]]) bets[`A_${k}`] = selectBets(pred, odds, { mode: 'A', excludeBoat1First: ex }).bets.map((b) => b.combo);
+    // A_on / A_off は旧A(確率の高い順・比較用)。A5 は新A(逃げ最大8点+展開最大7点、12/17〜)
+    for (const [k, ex] of [['on', true], ['off', false]]) bets[`A_${k}`] = selectBets(pred, odds, { mode: 'A', excludeBoat1First: ex, oldA: true }).bets.map((b) => b.combo);
+    bets.A5 = selectBets(pred, odds, { mode: 'A', excludeBoat1First: false }).bets.map((b) => b.combo);
     // B(100倍未満)・C(万舟 100倍以上)は「1号艇1着なし/あり」で分けない。古い記録の B_on 等とは別の名前で残す
     for (const m of ['B', 'C']) { const r = selectBets(pred, odds, { mode: m, includeBoat1First: true, oldC: true }); bets[`${m}2`] = r.available ? r.bets.map((b) => b.combo) : null; }
     // B3: 中穴(1号艇以外が1着・100倍未満)。B2(1号艇1着も含む旧ルール)は比較用に残す

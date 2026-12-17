@@ -186,7 +186,7 @@ async function viewVenue(date, jcd, fresh) {
       const fv = finalVersion(saved, dl);
       const j = fv ? judge(fv, race.result) : null;
       const ab = race.auto?.bets || {};
-      const hitL = [['A_on', 'Aなし'], ['A_off', 'Aあり'], ['B3', 'B'], [ab.C3 ? 'C3' : 'C2', 'C']].filter(([k]) => ab[k]?.includes(res)).map(([, l]) => l);
+      const hitL = [['A5', 'A'], ['A_on', '旧Aなし'], ['A_off', '旧Aあり'], ['B3', 'B'], [ab.C3 ? 'C3' : 'C2', 'C']].filter(([k]) => ab[k]?.includes(res)).map(([, l]) => l);
       const marks = race.auto ? (hitL.length ? `<span class="chip ok">◯ ${hitL.join('・')}</span>` : '<span class="chip">外れ</span>') : '';
       const pay = race.result.data.trifecta.payout;
       resultHtml = `<span class="chip">結果 ${res}${pay ? ` ${pay.toLocaleString()}円` : ''}</span>${marks}`;
@@ -265,8 +265,8 @@ async function viewRace(date, jcd, rno, fresh) {
   const lateData = pred.ok && dl && race.racelist?.fetchedAt && Date.parse(race.racelist.fetchedAt) >= dl;
 
   // 設定(締切前は上、締切後は買い目の下に出す)
-  const settingsHtml = `<div class="card"><div class="seg" role="group" aria-label="モード">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" class="${prefs.mode === k ? 'on' : ''}">${k} ${m.label}<small>${k === 'A' ? '当たりやすさ' : k === 'B' ? '100倍未満' : '100倍以上'}</small></button>`).join('')}</div>
-    <label class="toggle"><span>1号艇1着なし(Aのみ)<br><span class="small muted">オンにすると、モードAで1号艇が1着の買い目を除きます</span></span>
+  const settingsHtml = `<div class="card"><div class="seg" role="group" aria-label="モード">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" class="${prefs.mode === k ? 'on' : ''}">${k} ${m.label}<small>${k === 'A' ? '最大15点' : k === 'B' ? '100倍未満' : '100倍以上'}</small></button>`).join('')}</div>
+    <label class="toggle"><span>1号艇1着なし(Aのみ)<br><span class="small muted">オンにすると、モードAの「逃げ」の買い目を除きます</span></span>
     <span class="switch"><input type="checkbox" id="ex1" ${prefs.excludeBoat1First ? 'checked' : ''}><span></span></span></label></div>`;
   if (!closed) html += settingsHtml;
 
@@ -278,7 +278,7 @@ async function viewRace(date, jcd, rno, fresh) {
     html += `<div class="card"><div class="note ${past ? 'info' : 'warn'}">${esc(msg)}</div></div>`;
   }
   else {
-    const list = bets.bets.map((b, i) => `<li class="${resCombo === b.combo ? 'hit' : ''}"><span class="rank">${i + 1}</span>${combo(b.combo)}
+    const list = bets.bets.map((b, i) => `<li class="${resCombo === b.combo ? 'hit' : ''}"><span class="rank">${i + 1}</span>${combo(b.combo)}${b.group ? ` <span class="chip${b.group === '万舟' ? ' wait' : ''}">${b.group}</span>` : ''}
       <span class="p"><b>${pct(b.p)}</b><br><span class="small muted">${b.odds != null ? `オッズ ${b.odds.toFixed(1)}` : 'オッズ未取得'}${b.ev != null ? ` / 期待値 ${b.ev.toFixed(2)}` : ''}</span></span></li>`).join('');
     html += `<div class="card"><h2>買い目(${MODES[prefs.mode].label}・${bets.bets.length}点)</h2>
       ${lateData ? `<div class="note bad">この予想は、締切後(${fmtTime(race.racelist.fetchedAt)})に取得した出走表で計算した<b>参考</b>です。レース前の予想ではないため、成績には入りません。</div>` : ''}
@@ -351,7 +351,8 @@ function gradedCard(date, jcd, rno, dl, race, now) {
     <details ${on?.includes(res) ? 'open' : ''}><summary>1号艇1着なし(${on?.length ?? 0}点)${on?.includes(res) ? ' — 的中' : ''}</summary>${list(on)}</details>
     <details ${off?.includes(res) ? 'open' : ''}><summary>1号艇1着あり(${off?.length ?? 0}点)${off?.includes(res) ? ' — 的中' : ''}</summary>${list(off)}</details>`;
   let h = '';
-  if (race.auto) h += block('全レース自動記録の予想(モードA)', `締切前 ${fmtTime(race.auto.savedAt)} に記録${race.auto.reflect?.exhibition ? '(展示入り)' : '(展示なし)'}`, race.auto.bets?.A_on, race.auto.bets?.A_off);
+  if (race.auto?.bets?.A5) { const b = race.auto.bets.A5; h += `<h3>全レース自動記録の予想(モードA 逃げ＋展開)</h3><p class="small muted">締切前 ${fmtTime(race.auto.savedAt)} に記録${race.auto.reflect?.exhibition ? '(展示入り)' : '(展示なし)'}</p><details ${b.includes(res) ? 'open' : ''}><summary>A 逃げ＋展開(${b.length}点)${b.includes(res) ? ' — 的中' : ''}</summary>${list(b)}</details>`; }
+  if (race.auto) h += block(race.auto.bets?.A5 ? '旧A(確率の高い順・比較用)' : '全レース自動記録の予想(モードA)', `締切前 ${fmtTime(race.auto.savedAt)} に記録${race.auto.reflect?.exhibition ? '(展示入り)' : '(展示なし)'}`, race.auto.bets?.A_on, race.auto.bets?.A_off);
   if (race.auto?.bets && ('B3' in race.auto.bets || 'C2' in race.auto.bets)) {
     for (const [key, title] of [['B3', 'B 中穴狙い'], [race.auto.bets.C3 ? 'C3' : 'C2', 'C 万舟狙い']]) {
       const b = race.auto.bets[key];
@@ -413,13 +414,13 @@ function versionsCard(date, jcd, rno, dl, race) {
 
 // ---------- 成績 ----------
 // 成績の集計: 日ごとの集計ファイル(stats-days.json、ずっと残る)を基本にし、無い日は記録から計算する
-const STAT_KEYS = ['A_on', 'A_off', 'B2', 'B3', 'C2', 'C3'];
+const STAT_KEYS = ['A5', 'A_on', 'A_off', 'B2', 'B3', 'C2', 'C3'];
 const statOfRows = (rows) => Object.fromEntries(STAT_KEYS.map((k) => { const x = summarizeAutolog(rows, k); return [k, { races: x.races, hits: x.hits, stake: x.stake, ret: x.ret, exh: Math.round((x.exhibitionShare || 0) * x.races) }]; }));
 const sumStats = (list) => Object.fromEntries(STAT_KEYS.map((k) => [k, list.reduce((t, d) => { const x = d?.[k]; if (x) { t.races += x.races; t.hits += x.hits; t.stake += x.stake; t.ret += x.ret; t.exh += x.exh || 0; } return t; }, { races: 0, hits: 0, stake: 0, ret: 0, exh: 0 })]));
 const view = (x) => ({ ...x, hitRate: x.races ? x.hits / x.races : null, recovery: x.stake ? x.ret / x.stake : null, exhibitionShare: x.races ? x.exh / x.races : null });
 
 // 日ごとの成績(新しい日が上)
-const ALL_COLS = [['A_on', 'A<br>なし'], ['A_off', 'A<br>あり'], ['B3', 'B<br>中穴'], ['B2', '旧<br>B'], ['C3', 'C<br>万舟'], ['C2', '旧<br>C']];
+const ALL_COLS = [['A5', 'A<br>新'], ['A_on', '旧A<br>なし'], ['A_off', '旧A<br>あり'], ['B3', 'B<br>中穴'], ['B2', '旧<br>B'], ['C3', 'C<br>万舟'], ['C2', '旧<br>C']];
 function dayTable(dayStats) {
   const c = (x) => (x.races ? `<span class="na">的中</span> <b>${pct(x.hitRate, 0)}</b><br><span class="na">回収</span> ${pct(x.recovery, 0)}` : '<span class="na">—</span>');
   const body = Object.keys(dayStats).sort().reverse().map((d) => {
@@ -452,7 +453,7 @@ async function autoCard(sel) {
   if (!total.A_on.races && !total.A_off.races && !rows.length) return bar + '<div class="card"><h2>全レース自動記録</h2><p class="small muted">まだ結果の出た記録がありません。締切前のレースから順に、自動で記録していきます。</p></div>';
   const c = (x) => (x.races ? `<span class="na">的中率</span> <b>${pct(x.hitRate)}</b><br><span class="na">${x.hits}/${x.races}レース</span><br><span class="na">回収率</span> <b>${pct(x.recovery, 0)}</b>` : '<span class="na">—</span>');
   const line = (m) => {
-    if (m === 'A') return `<tr><td class="l">A ${MODES.A.label}</td><td>${c(view(total.A_on))}</td><td>${c(view(total.A_off))}</td></tr>`;
+    if (m === 'A') return `<tr><td class="l">A ${MODES.A.label}<br><span class="na">12/18から</span></td><td colspan="2">${c(view(total.A5))}</td></tr><tr><td class="l"><span class="na">旧A(確率の高い順・比較用)</span></td><td>${c(view(total.A_on))}</td><td>${c(view(total.A_off))}</td></tr>`;
     return `<tr><td class="l">${m} ${MODES[m].label}</td><td colspan="2">${c(view(total[m === 'B' ? 'B3' : 'C3']))}</td></tr>`;
   };
   const cell = (r, k) => { const b = r.bets?.[k]; if (!b) return '<span class="na">—</span>'; return b.includes(r.result.combo) ? '<b class="pos">◯</b>' : '<span class="na">×</span>'; };

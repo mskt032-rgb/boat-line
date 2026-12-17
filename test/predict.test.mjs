@@ -79,14 +79,39 @@ test('欠場艇は確率0、残りで合計100%', () => {
   assert.ok(Math.abs(sum(p.probs) - 1) < 1e-9);
 });
 
-test('モードA: 最大12点、確率順、1号艇1着除外(初期ON)', () => {
+test('旧A(比較用): 最大12点、確率順、1号艇1着除外(初期ON)', () => {
   const p = predictRace(makeRace());
-  const r = selectBets(p, null, { mode: 'A' });
+  const r = selectBets(p, null, { mode: 'A', oldA: true });
   assert.ok(r.bets.length >= 1 && r.bets.length <= 12);
   assert.ok(r.bets.every((b) => !b.combo.startsWith('1-')));
   for (let i = 1; i < r.bets.length; i++) assert.ok(r.bets[i - 1].p >= r.bets[i].p);
-  const r2 = selectBets(p, null, { mode: 'A', excludeBoat1First: false });
+  const r2 = selectBets(p, null, { mode: 'A', excludeBoat1First: false, oldA: true });
   assert.ok(r2.bets.some((b) => b.combo.startsWith('1-')));
+});
+
+test('新A: 逃げ最大8点+展開最大7点、合計15点まで。1号艇1着なしでは逃げを除く', () => {
+  const p = predictRace(makeRace());
+  const r = selectBets(p, null, { mode: 'A', excludeBoat1First: false });
+  const nige = r.bets.filter((b) => b.group === '逃げ'), ten = r.bets.filter((b) => b.group === '展開'), man = r.bets.filter((b) => b.group === '万舟');
+  assert.ok(nige.length >= 1 && nige.length <= 8);
+  assert.ok(nige.every((b) => b.combo.startsWith('1-')));
+  assert.ok(ten.length + man.length <= 7);
+  assert.ok(ten.every((b) => !b.combo.startsWith('1-') && p.winProb[+b.combo[0]] >= 0.2));
+  assert.ok(r.bets.length <= 15);
+  assert.equal(new Set(r.bets.map((b) => b.combo)).size, r.bets.length);
+  const r2 = selectBets(p, null, { mode: 'A', excludeBoat1First: true });
+  assert.ok(r2.bets.every((b) => !b.combo.startsWith('1-')));
+});
+
+test('新A: オッズで1号艇が弱いレースだけ万舟2点', () => {
+  const p = predictRace(makeRace());
+  const weak = Object.fromEntries(Object.keys(p.probs).map((c) => [c, c.startsWith('1-') ? 60 : 150]));
+  const strong = Object.fromEntries(Object.keys(p.probs).map((c) => [c, c.startsWith('1-') ? 5 : 150]));
+  const a = selectBets(p, weak, { mode: 'A', excludeBoat1First: false });
+  const b = selectBets(p, strong, { mode: 'A', excludeBoat1First: false });
+  assert.ok(a.bets.filter((x) => x.group === '万舟').length <= 2);
+  assert.ok(a.bets.filter((x) => x.group === '万舟').every((x) => x.odds >= 100 && !x.combo.startsWith('1-')));
+  assert.equal(b.bets.filter((x) => x.group === '万舟').length, 0);
 });
 
 test('逃げ有力時に1号艇除外の警告', () => {

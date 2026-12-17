@@ -272,7 +272,7 @@ export function rankCombos(probs) {
 }
 
 export const MODES = {
-  A: { label: '的中重視', desc: '当たる確率が高い順に選びます' },
+  A: { label: '逃げ＋展開', desc: '1号艇の逃げ(最大8点)と、1着の見込みが20%以上ある艇の1着(最大7点。1号艇が弱いレースでは万舟2点を含む)を合わせて、最大15点' },
   B: { label: '中穴狙い', desc: '1号艇以外が1着の組で、オッズ100倍未満の中から、推定確率×オッズ(期待値)が高い順に選びます' },
   C: { label: '万舟狙い', desc: 'オッズ100倍以上の中から、期待値が高い順に選びます(同じ艇が1着の組は2点まで)' },
 };
@@ -285,7 +285,7 @@ export const MODES = {
  */
 export function selectBets(pred, odds, opt = {}) {
   const mode = opt.mode || 'A';
-  const maxPoints = Math.min(12, Math.max(1, opt.maxPoints || 12));
+  const maxPoints = Math.min(mode === 'A' && !opt.oldA ? 15 : 12, Math.max(1, opt.maxPoints || (mode === 'A' && !opt.oldA ? 15 : 12)));
   const exclude1 = mode === 'A' && opt.excludeBoat1First !== false; // 「1号艇1着なし」はモードAだけ
   const warnings = [];
   if (!pred?.ok) return { bets: [], warnings: [pred?.reason || '予想できません'], available: false };
@@ -297,7 +297,27 @@ export function selectBets(pred, odds, opt = {}) {
   cands.forEach((c) => { c.ev = c.odds != null ? c.p * c.odds : null; });
   let bets = [];
   const hasOdds = !!odds && Object.values(odds).some((v) => v != null);
-  if (mode === 'A') {
+  if (mode === 'A' && !opt.oldA) {
+    // 新A(1.3、12/17の見直しでユーザーと決めたルール)
+    // 逃げ: 1号艇1着の組を確率の高い順に、1号艇が勝ったときの70%をおさえるまで(最大8点)
+    // 展開: 1着の見込みが20%以上ある1号艇以外の艇の1着を、確率の高い順に(万舟と合わせて最大7点)
+    // 万舟: オッズで見た1号艇1着が40%未満のレースだけ、1号艇以外が1着の100倍以上を期待値の高い順に2点
+    const all = rankCombos(pred.probs).map(([combo, p]) => ({ combo, p, odds: odds?.[combo] ?? null })).filter((c) => c.p > 0);
+    all.forEach((c) => { c.ev = c.odds != null ? c.p * c.odds : null; });
+    const nige = [];
+    if (!exclude1) { let cum = 0; for (const c of all.filter((x) => x.combo.startsWith('1-'))) { if (nige.length >= 8 || cum >= 0.7) break; nige.push({ ...c, group: '逃げ' }); cum += c.p / Math.max(p1, 1e-9); } }
+    let man = [];
+    if (hasOdds) {
+      const inv = Object.entries(odds).filter(([, v]) => v > 0); const tot = inv.reduce((a, [, v]) => a + 1 / v, 0);
+      const m1 = inv.filter(([k]) => k.startsWith('1-')).reduce((a, [, v]) => a + 1 / v, 0) / (tot || 1);
+      if (m1 < 0.4) man = all.filter((c) => !c.combo.startsWith('1-') && c.odds >= 100 && c.p >= 0.003).sort((a, b) => b.ev - a.ev).slice(0, 2).map((c) => ({ ...c, group: '万舟' }));
+    }
+    const heads = [2, 3, 4, 5, 6].filter((n) => (pred.winProb[n] || 0) >= 0.2);
+    const tenkai = all.filter((c) => heads.includes(+c.combo[0]) && !man.some((m) => m.combo === c.combo)).slice(0, 7 - man.length).map((c) => ({ ...c, group: '展開' }));
+    bets = [...nige, ...tenkai, ...man].slice(0, maxPoints);
+    if (!heads.length && !exclude1) warnings.push('1着の見込みが20%以上ある1号艇以外の艇がいないので、逃げだけの買い目です。');
+    if (exclude1 && !bets.length) warnings.push('「1号艇1着なし」にしていますが、1着の見込みが20%以上ある1号艇以外の艇がいないため、買い目がありません。');
+  } else if (mode === 'A') {
     let cum = 0;
     for (const c of cands) { if (bets.length >= maxPoints || cum >= 0.5) break; bets.push(c); cum += c.p; }
   } else {
