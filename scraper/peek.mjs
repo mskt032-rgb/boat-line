@@ -6,7 +6,21 @@ import zlib from 'node:zlib';
 import { parseRacelist, parseRacerCourse } from './parse.mjs';
 import { BASE, defaultFetchText } from './run.mjs';
 
-const [date, jcd, store = 'store'] = process.argv.slice(2);
+const args = process.argv.slice(2);
+// 選手ページの表の中身をそのまま見る: node scraper/peek.mjs racer 4030
+if (args[0] === 'racer') {
+  const cheerio = await import('cheerio');
+  const { status, text } = await defaultFetchText(`${BASE}/owpc/pc/data/racersearch/course?toban=${args[1]}`);
+  console.log('応答コード', status);
+  const $ = cheerio.load(text);
+  $('table').each((i, t) => {
+    console.log(`--- 表${i}`, $(t).find('thead').text().replace(/\s+/g, ' ').trim());
+    $(t).find('tbody tr').slice(0, 3).each((_, tr) => console.log('  行:', JSON.stringify($(tr).children('th,td').map((_, c) => $(c).text().replace(/\s+/g, ' ').trim()).get()), '| html:', $(tr).html().replace(/\s+/g, ' ').slice(0, 600)));
+  });
+  console.log('集計期間らしき文字:', (text.match(/[^<>]{0,40}(集計|期間|直近)[^<>]{0,60}/g) || []).slice(0, 6).join(' / '));
+  process.exit(0);
+}
+const [date, jcd, store = 'store'] = args;
 if (!/^\d{8}$/.test(date || '') || !/^\d{2}$/.test(jcd || '')) { console.error('使い方: node scraper/peek.mjs YYYYMMDD JJ'); process.exit(2); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let n = 0;

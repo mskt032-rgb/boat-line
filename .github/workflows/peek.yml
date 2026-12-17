@@ -3,8 +3,8 @@ name: 一回きりの出走表取得
 on:
   workflow_dispatch:
     inputs:
-      date: { description: '日付 YYYYMMDD', required: true }
-      jcd: { description: '場コード 01〜24', required: true }
+      date: { description: '日付 YYYYMMDD(選手ページを見るときは racer)', required: true }
+      jcd: { description: '場コード 01〜24(選手ページのときは登録番号)', required: true }
 permissions:
   contents: read
 concurrency:
