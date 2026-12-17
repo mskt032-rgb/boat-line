@@ -43,7 +43,7 @@ try {
   const tobans = [...new Set(Object.values(out.races).flatMap((r) => (r.racelist.data.entries || []).map((e) => e.regNo)).filter(Boolean))];
   for (const t of tobans) {
     if (fs.existsSync(path.join(store, 'data', 'racers', `${t}.json`))) continue;
-    try { const r = parseRacerCourse(await get(`/owpc/pc/data/racersearch/course?toban=${t}`)); out.racers[t] = { toban: t, schema: 2, status: Object.keys(r.courses).length ? 'ok' : 'empty', courses: r.courses }; }
+    try { const r = parseRacerCourse(await get(`/owpc/pc/data/racersearch/course?toban=${t}`)); out.racers[t] = { toban: t, schema: 3, status: Object.keys(r.courses).length ? 'ok' : 'empty', courses: r.courses }; }
     catch (e) { if (e.stop) throw e; out.notes.push(`選手${t}: ${e.message}`); }
   }
 } catch (e) { out.notes.push(e.message); }

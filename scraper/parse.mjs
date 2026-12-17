@@ -332,10 +332,27 @@ export function parseRacerCourse(html) {
   });
   const find = (re) => tables.find((t) => re.test(t.header));
   const ren3 = find(/3連対率/), st = find(/平均ST|スタートタイミング/), entry = find(/進入率/), win = find(/^[^3]*1着率/);
+  // 「3連対率:1着率:2着率:3着率」の表は、1着・2着・3着の内訳が棒グラフの幅(style="width: xx%")でしか書かれていない。
+  // 棒の中の印(is-progress1=1着, is-progress2=2着, is-progress3=3着)ごとに幅を読む。
+  const placeRates = {};
+  $('table').each((_, t) => {
+    if (!/3連対率/.test(norm($(t).find('thead').text() || $(t).find('th').first().text()))) return;
+    $(t).find('tbody tr').each((_, tr) => {
+      const m = norm($(tr).children('th,td').first().text()).match(/^([1-6])(?:コース)?$/);
+      if (!m) return;
+      const r = { 1: 0, 2: 0, 3: 0 }; let seen = false;
+      $(tr).find('span.is-progress').each((_, sp) => {
+        const w = parseFloat(($(sp).attr('style') || '').match(/width:\s*([\d.]+)%/)?.[1]);
+        const k = [1, 2, 3].find((n) => $(sp).find(`.is-progress${n}`).length);
+        if (k && Number.isFinite(w)) { r[k] += w; seen = true; }
+      });
+      if (seen) placeRates[m[1]] = r;
+    });
+  });
   const courses = {};
   for (let c = 1; c <= 6; c++) {
-    courses[c] = { ren3: ren3?.rows[c] ?? null, st: st?.rows[c] ?? null, entryRate: entry?.rows[c] ?? null, win: win && win !== ren3 ? win.rows[c] ?? null : null };
+    courses[c] = { ren3: ren3?.rows[c] ?? null, st: st?.rows[c] ?? null, entryRate: entry?.rows[c] ?? null, win: win && win !== ren3 ? win.rows[c] ?? null : (ren3?.rows[c] != null && placeRates[c] ? Math.round(placeRates[c][1] * 10) / 10 : null) };
   }
   if (!ren3) warnings.push('コース別3連対率の表が見つかりませんでした');
-  return { schema: 2, courses: ren3 ? courses : {}, tables: tables.map(({ header, raw }) => ({ header, raw })), warnings };
+  return { schema: 3, courses: ren3 ? courses : {}, tables: tables.map(({ header, raw }) => ({ header, raw })), warnings };
 }

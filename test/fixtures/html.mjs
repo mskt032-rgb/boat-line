@@ -75,5 +75,5 @@ export function resultHtml({ order = [3, 1, 4, 2, 5, 6], payout = '¥12,340', ca
 
 export function racerCourseHtml() {
   const tbl = (h, f) => `<table><thead><tr><th colspan="2">${h}</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6].map((c) => `<tr><td>${c}</td><td>${f(c)}</td></tr>`).join('')}</tbody></table>`;
-  return `<html><body>${tbl('コース別進入率', (c) => `${(20 - c).toFixed(1)}%`)}${tbl('コース別3連対率 :1着率 :2着率 :3着率', (c) => `${(80 - c * 7).toFixed(1)}%`)}${tbl('コース別平均スタートタイミング', (c) => `.1${c}`)}</body></html>`;
+  return `<html><body>${tbl('コース別進入率', (c) => `${(20 - c).toFixed(1)}%`)}${tbl('コース別3連対率 :1着率 :2着率 :3着率', (c) => `<div class="table1_progress2"><div class="table1_progress2Bar"><span class="is-progress" style="width: ${(40 - c * 5).toFixed(1)}%"><span class="is-progress1" style="width:100%"></span></span><span class="is-progress" style="width: ${(40 - c * 2).toFixed(1)}%"><span class="is-progress2" style="width:100%"></span></span></div><span class="table1_progress2Label">${(80 - c * 7).toFixed(1)}%</span></div>`)}${tbl('コース別平均スタートタイミング', (c) => `.1${c}`)}</body></html>`;
 }

@@ -133,5 +133,6 @@ test('コース別成績のページ', () => {
   assert.equal(r.courses['6'].ren3, 38);
   assert.equal(r.courses['2'].st, 0.12);
   assert.equal(r.courses['2'].entryRate, 18);
-  assert.equal(r.courses['1'].win, null);
+  assert.equal(r.courses['1'].win, 35); // 1着率は棒グラフ(is-progress1)の幅から読む
+  assert.equal(r.courses['6'].win, 10);
 });
