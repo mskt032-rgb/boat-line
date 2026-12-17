@@ -3,7 +3,7 @@
 // 2) 進入後のコース並びから「逃げ・差し・まくり・まくり差し・抜きほか」の展開確率を出す
 // 3) 展開ごとに2着・3着の出やすさを掛け合わせ、3連単120通りの確率(合計100%)を出す
 
-export const MODEL_VERSION = '1.2';
+export const MODEL_VERSION = '1.3';
 
 /** 全120通り(1着→2着→3着の昇順) */
 export const ALL_COMBOS = (() => {
@@ -137,7 +137,10 @@ export function evaluateBoats(inputs) {
   return { evals, used, missing };
 }
 
-function stOf(e) { return isNum(e?.exST) ? e.exST : isNum(e?.avgST) ? e.avgST : null; }
+// 展開(逃げ・まくり等)の計算に使うスタート。1.3から平均STを優先する。
+// 12/17の見直し(3,595レース)で、展示STを使うより平均STを使う方が当たりやすかった(展示STの効かせすぎ)。
+// 展示STは選手の評価の材料(重み0.2)としては引き続き使う。平均STが無いときだけ展示STを使う。
+function stOf(e) { return isNum(e?.avgST) ? e.avgST : isNum(e?.exST) ? e.exST : null; }
 
 /**
  * 予想の本体。race は公式データを整理した JSON(1レース分)。
