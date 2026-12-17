@@ -41,6 +41,14 @@ const FACTORS = [
   { key: 'fPenalty', label: 'フライング持ち', group: 'ST', w: 0.3, better: 'high', floor: 0.5 },
 ];
 const CLASS_PT = { A1: 1, A2: 0.5, B1: 0, B2: -0.6 };
+// 場ごとの1コースの勝ちやすさ(1.3から)。12/17の見直しで、11/24〜12/17の3,595レースの
+// 「実際の1号艇1着率」と「予想の平均」の差から作った倍率(1より大きいと1コースが勝ちやすい場)。
+// レース数が少ない場ほど1に近づけてある(100レース分を全体平均として足して縮めた)。
+// 1コースの展開(逃げ・抜き)の重みにこの倍率を掛ける。
+export const VENUE_IN_ODDS = {
+  '01': 0.98, '02': 0.64, '03': 0.85, '05': 0.99, '06': 1.08, '07': 1.14, '08': 1.18, '09': 1.14, '10': 1.01, '11': 0.91, '12': 1.2,
+  '13': 1.3, '14': 0.93, '15': 0.96, '16': 0.89, '17': 1.14, '18': 1.03, '19': 1.03, '20': 1.09, '21': 1.24, '22': 0.9, '23': 0.97, '24': 1.29,
+};
 // コースごとの目安(全国の長期傾向)。選手のコース別成績をこれで割って「そのコースとしては良いか」を見る
 const COURSE_REN3_PRIOR = [0.74, 0.54, 0.52, 0.47, 0.36, 0.24];
 
@@ -175,6 +183,8 @@ export function predictRace(race, opts = {}) {
   roughness = Math.min(roughness, 0.5);
 
   const beta = opts.beta ?? 0.45;
+  const venueK = (opts.jcd && VENUE_IN_ODDS[opts.jcd]) || 1;
+  if (venueK !== 1) notes.push(`この場は1コースが${venueK > 1 ? '勝ちやすい' : '勝ちにくい'}傾向があるため、1コースの勝ちやすさを${venueK > 1 ? '上げて' : '下げて'}います(これまでの記録から、倍率${venueK})。`);
   const scen = [];
   for (const e of present) {
     const c = courseOf[e.boat];
@@ -193,7 +203,7 @@ export function predictRace(race, opts = {}) {
       } else if (kim === 'まくり') adj += 6 * d + roughness * 0.5;
       else if (kim === 'まくり差し') adj += 3 * d + roughness * 0.3;
       else if (kim === '差し') adj += -0.3 * (byCourse[1]?.score ?? 0) + roughness * 0.3;
-      scen.push({ boat: e.boat, course: c, kimarite: kim, weight: prior * share * Math.exp(adj) });
+      scen.push({ boat: e.boat, course: c, kimarite: kim, weight: prior * share * Math.exp(adj) * (c === 1 ? venueK : 1) });
     }
   }
   const totalW = scen.reduce((a, s) => a + s.weight, 0);

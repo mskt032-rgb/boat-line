@@ -15,7 +15,7 @@ export function recordAutoPredictions(vdoc, date, nowMs, getRacer = () => null) 
     for (const e of race.racelist.data.entries || []) { const r = e.regNo ? getRacer(e.regNo) : null; if (r?.status === 'ok') racers[e.boat] = r; }
     const stamp = JSON.stringify([race.racelist?.fetchedAt, race.before?.fetchedAt, race.odds?.fetchedAt, Object.keys(racers).length]);
     if (race.auto?.stamp === stamp) continue;
-    const pred = predictRace(race, { racers });
+    const pred = predictRace(race, { racers, jcd: vdoc.jcd });
     if (!pred.ok) continue;
     const odds = race.odds?.status === 'ok' ? race.odds.data.odds : null;
     const bets = {};

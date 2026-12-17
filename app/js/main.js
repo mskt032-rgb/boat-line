@@ -248,7 +248,7 @@ async function viewRace(date, jcd, rno, fresh) {
     ok: true, modelVersion: race.auto.modelVersion, frozenAt: race.auto.savedAt,
     probs: Object.fromEntries(ALL_COMBOS.map((c, i) => [c, race.auto.probs[i]])), winProb: race.auto.winProb, ...race.auto.view,
   } : null;
-  const pred = frozen || predictRace(predRace, { racers });
+  const pred = frozen || predictRace(predRace, { racers, jcd });
   const odds = predRace.odds?.status === 'ok' ? predRace.odds.data.odds : null;
   const bets = selectBets(pred, odds, prefs);
   const result = race.result?.status === 'ok' ? race.result : null;
