@@ -184,7 +184,7 @@ export function predictRace(race, opts = {}) {
 
   const beta = opts.beta ?? 0.45;
   const venueK = (opts.jcd && VENUE_IN_ODDS[opts.jcd]) || 1;
-  if (venueK !== 1) notes.push(`この場は1コースが${venueK > 1 ? '勝ちやすい' : '勝ちにくい'}傾向があるため、1コースの勝ちやすさを${venueK > 1 ? '上げて' : '下げて'}います(これまでの記録から、倍率${venueK})。`);
+  if (Math.abs(venueK - 1) >= 0.05) notes.push(`この場は1コースが${venueK > 1 ? '勝ちやすい' : '勝ちにくい'}傾向があるため、1コースの勝ちやすさを${venueK > 1 ? '上げて' : '下げて'}います(これまでの記録から、倍率${venueK})。`);
   const scen = [];
   for (const e of present) {
     const c = courseOf[e.boat];
