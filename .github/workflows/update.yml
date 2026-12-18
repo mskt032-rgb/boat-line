@@ -72,6 +72,7 @@ jobs:
           v=${GITHUB_SHA::8}
           echo "{\"v\":\"$v\"}" > _site/version.json
           sed -i -E "s#from '\./([a-z]+)\.js'#from './\1.js?v=$v'#g" _site/js/*.js
+          sed -i -E "s#from '(\.\.?/(js/)?[a-z]+)\.js'#from '\1.js?v=$v'#g" _site/duel/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
