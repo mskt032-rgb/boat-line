@@ -46,17 +46,23 @@ async function viewHome() {
   const list = [];
   docs.forEach((d, i) => { if (!d) return; for (const r of Object.values(d.races || {})) { const dl = deadlineMs(today, r.deadline); if (dl && dl > now) list.push({ jcd: held[i].jcd, rno: r.rno, dl }); } });
   list.sort((a, b) => a.dl - b.dl);
+  await settle();
   const mine = loadAll();
   const rows = list.slice(0, 40).map((x) => {
     const k = keyOf(today, x.jcd, x.rno); const left = Math.round((x.dl - now) / 60000);
     return `<li><a href="#/r/${today}/${x.jcd}/${x.rno}"><span class="t">${hm(x.dl)}</span><span class="v">${esc(VENUE_NAME[x.jcd])} ${x.rno}R</span>${mine[k] ? '<span class="chip ok">予想済み</span>' : ''}<span class="left">あと${left}分</span></a></li>`;
   }).join('');
-  const waiting = Object.entries(mine).filter(([, v]) => !v.final).sort((a, b) => b[1].deadline.localeCompare(a[1].deadline)).slice(0, 10);
+  const recent = Object.entries(mine).sort((a, b) => b[1].deadline.localeCompare(a[1].deadline)).slice(0, 10);
+  const stateOf = (v) => {
+    if (v.final?.canceled) return '<span class="chip">中止</span>';
+    if (!v.final?.result) { const [d, t] = v.deadline.split(' '); return Date.now() < deadlineMs(d, t) ? '<span class="chip ok">締切前</span>' : '<span class="chip wait">結果待ち</span>'; }
+    const j = judgeDuel(v.combos, v.final.app, v.final.result);
+    return `${j.my.hit ? '<b class="pos">◯</b>' : '×'} <span class="chip ${j.outcome === 'win' ? 'ok' : j.outcome === 'lose' ? 'err' : ''}">${{ win: '勝ち', lose: '負け', draw: '引分', solo: '記録なし' }[j.outcome]}</span>`;
+  };
   app.innerHTML = `<h1>予想対決</h1>
     <div class="card"><p class="small">好きなレースを選んで、締切までに予想を入れてください。結果が出たら BOAT LINE の予想(モードA)と勝負します。毎日やらなくても大丈夫です。</p></div>
-    ${waiting.length ? `<div class="card"><h2>結果待ちの対決</h2><ul class="soon">${waiting.map(([k, v]) => { const [d, j, r] = k.split('-'); return `<li><a href="#/r/${d}/${j}/${r}"><span class="t">${md(d)}</span><span class="v">${esc(VENUE_NAME[j])} ${r}R</span><span class="left">${v.combos.length}点</span></a></li>`; }).join('')}</ul></div>` : ''}
+    ${recent.length ? `<div class="card"><h2>あなたの対決</h2><ul class="soon">${recent.map(([k, v]) => { const [d, j, r] = k.split('-'); return `<li><a href="#/r/${d}/${j}/${r}"><span class="t">${md(d)}</span><span class="v" style="width:auto">${esc(VENUE_NAME[j])} ${r}R <span class="na">${v.combos.length}点</span></span><span class="left">${stateOf(v)}</span></a></li>`; }).join('')}</ul><p class="small muted">結果は締切の10分後ごろから順に入ります。全部の成績は「戦績」で見られます。</p></div>` : ''}
     <div class="card"><h2>締切が近いレース</h2>${rows ? `<ul class="soon">${rows}</ul>` : '<p class="small muted">いま予想できるレースはありません。</p>'}</div>`;
-  await settle();
 }
 
 // ---------- レース(予想を入れる/結果を見る) ----------
@@ -174,3 +180,5 @@ window.addEventListener('hashchange', route);
 setInterval(() => { const p = jstParts(); document.getElementById('clock').textContent = `${p.m}/${p.d} ${p.hh}:${String(p.mm).padStart(2, '0')}`; }, 15000);
 document.getElementById('clock').textContent = (() => { const p = jstParts(); return `${p.m}/${p.d} ${p.hh}:${String(p.mm).padStart(2, '0')}`; })();
 route();
+// ホーム画面のアプリは開いたままになりやすいので、戻ってきたら表示を作り直す(結果を取り込み直す)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') route(); });
