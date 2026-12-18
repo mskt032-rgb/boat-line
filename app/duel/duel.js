@@ -1,5 +1,5 @@
 // 予想対決(あなた vs BOAT LINE)。データは BOAT LINE と同じものを読むだけ。あなたの予想はこの端末の中だけに保存する。
-import { VENUE_NAME } from '../js/venues.js';
+import { VENUE_NAME, VENUE_SITE } from '../js/venues.js';
 import { jstDate, deadlineMs, jstParts, addDays } from '../js/time.js';
 import { expand, MAX_POINTS } from './notation.js';
 import { judgeDuel, summarizeDuels, RANKS, BONUS } from './score.js';
@@ -100,7 +100,7 @@ async function viewRace(date, jcd, rno) {
     body = `<div class="card"><p class="small muted">締切を過ぎたので、このレースは対決できません。</p>${result ? `<p>結果 ${combo(result.combo, false)} ${result.payout ? `${result.payout.toLocaleString()}円` : ''}</p>` : ''}</div>`;
   }
   app.innerHTML = `<a class="back" href="#/">‹ もどる</a><h1>${esc(VENUE_NAME[jcd])} ${rno}R <span class="small muted">締切 ${esc(race.deadline || '—')}</span></h1>
-    ${body}<div class="card"><h2>出走表</h2>${table}<p class="small muted"><a href="../#/r/${date}/${jcd}/${rno}">BOAT LINE でこのレースを見る</a>(アプリの予想も出ます)</p></div>`;
+    ${body}<div class="card"><h2>出走表</h2>${table}<p class="small muted"><a href="../#/r/${date}/${jcd}/${rno}">BOAT LINE でこのレースを見る</a>(アプリの予想も出ます)</p>${VENUE_SITE[jcd] ? `<a class="btn sub wide" href="${VENUE_SITE[jcd]}" target="_blank" rel="noopener">${esc(VENUE_NAME[jcd])}の公式サイトを開く(一周タイムなど)</a>` : ''}</div>`;
   const inp = document.getElementById('inp');
   if (inp) {
     const show = () => {

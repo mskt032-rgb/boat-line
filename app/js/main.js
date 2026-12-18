@@ -1,5 +1,5 @@
 // BOAT LINE 画面の組み立て
-import { VENUES, VENUE_NAME } from './venues.js';
+import { VENUES, VENUE_NAME, VENUE_SITE } from './venues.js';
 import { jstDate, deadlineMs, jstParts } from './time.js';
 import { predictRace, selectBets, MODES, KIMARITE_ORDER, rankCombos, raceAtDeadline, ALL_COMBOS } from './predict.js';
 import { getPrefs, setPrefs, predictionsFor, savePredictionVersion, makeRecord, allPredictions, exportBackup, importBackup } from './store.js';
@@ -230,7 +230,8 @@ async function viewRace(date, jcd, rno, fresh) {
   let html = `<div class="row between"><a class="back" href="#/v/${date}/${jcd}">‹ ${esc(name)}のレース一覧</a></div>
     <div class="row between"><h1 style="margin:0">${esc(name)} ${rno}R</h1><div class="row small">${prevLink}　${nextLink}</div></div>
     <p class="muted" style="margin:2px 0 10px">${fmtDate(date)} 締切 ${esc(race?.deadline || '未取得')}${race?.deadlineChangedFrom ? `(変更 ${esc(race.deadlineChangedFrom)}→)` : ''}${left != null ? (left > 0 ? `(あと${left}分)` : '(締切済み)') : ''}
-    ${race?.racelist?.data?.raceTitle ? ' / ' + esc(race.racelist.data.raceTitle) : ''}</p>${race && raceHint(race) ? `<p style="margin:-4px 0 10px">${raceHint(race)}</p>` : ''}`;
+    ${race?.racelist?.data?.raceTitle ? ' / ' + esc(race.racelist.data.raceTitle) : ''}</p>${race && raceHint(race) ? `<p style="margin:-4px 0 10px">${raceHint(race)}</p>` : ''}
+    ${VENUE_SITE[jcd] ? `<a class="btn sub wide" href="${VENUE_SITE[jcd]}" target="_blank" rel="noopener">${esc(name)}の公式サイトを開く(一周タイムなど)</a>` : ''}`;
   if (!race) {
     app.innerHTML = html + '<div class="card">このレースのデータはまだありません。</div>';
     autoRefresh((f) => viewRace(date, jcd, rno, f));
