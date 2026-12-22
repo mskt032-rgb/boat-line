@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="予想対決">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#7a2e9e">
+<meta name="theme-color" content="#1b1446">
 <meta name="format-detection" content="telephone=no">
 <title>予想対決 BOAT LINE</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../style.css" id="css">
-<style>.top { background: #7a2e9e; } .tabs a.on { color: #7a2e9e; } @media (prefers-color-scheme: dark) { .tabs a.on { color: #d49af0; } }</style>
+<link rel="stylesheet" href="duel.css" id="css2">
 </head>
 <body>
 <header class="top">
@@ -32,6 +32,7 @@
   function load(v) {
     var q = v ? '?v=' + encodeURIComponent(v) : '';
     document.getElementById('css').href = '../style.css' + q;
+    document.getElementById('css2').href = 'duel.css' + q;
     var s = document.createElement('script'); s.type = 'module'; s.src = 'duel.js' + q; document.body.appendChild(s);
   }
   fetch('../version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })

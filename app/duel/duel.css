@@ -1,0 +1,130 @@
+/* 予想対決の見た目(BOAT LINE の style.css の上に重ねる) */
+:root {
+  --d-deep: #1b1446; --d-main: #5b2a9e; --d-gold: #e0a92e; --d-gold2: #ffd76a; --d-win: #1f9d55; --d-lose: #d23c3c;
+  --m-bronze1: #f0b98a; --m-bronze2: #a8622c; --m-silver1: #f4f6f9; --m-silver2: #8d99a6;
+  --m-gold1: #ffe9a3; --m-gold2: #c48a12;
+}
+.top { background: linear-gradient(100deg, var(--d-deep), var(--d-main)); }
+.brand::before { content: "⚔ "; color: var(--d-gold2); }
+.tabs a.on { color: var(--d-main); }
+@media (prefers-color-scheme: dark) { .tabs a.on { color: #c9a2ff; } }
+
+/* ヒーロー(ランクとポイント) */
+.hero { position: relative; overflow: hidden; border-radius: 18px; padding: 16px; margin: 0 0 12px; color: #fff;
+  background: radial-gradient(120% 140% at 100% 0%, #7b3fd0 0%, var(--d-main) 35%, var(--d-deep) 100%); }
+.hero::after { content: ""; position: absolute; inset: auto -40px -60px auto; width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff22, transparent 70%); }
+.hero .row1 { display: flex; gap: 14px; align-items: center; }
+.hero .who { font-size: 12px; opacity: .8; letter-spacing: .08em; }
+.hero .rk { font-size: 24px; font-weight: 900; letter-spacing: .04em; }
+.hero .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; text-align: center; }
+.hero .nums div { background: #ffffff1a; border-radius: 10px; padding: 8px 2px; }
+.hero .nums b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.hero .nums span { font-size: 11px; opacity: .85; }
+.hero .bar { height: 8px; border-radius: 99px; background: #ffffff26; overflow: hidden; margin: 4px 0 8px; }
+.hero .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--d-gold), var(--d-gold2)); }
+.hero .nx { font-size: 12px; margin-top: 10px; }
+.hero .nx .lab { display: flex; justify-content: space-between; opacity: .9; }
+
+/* ランクの紋章 */
+.emb { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  color: #3a2600; box-shadow: 0 0 0 3px #ffffff55, 0 4px 12px #0005; text-shadow: 0 1px 0 #fff8; }
+.emb.r0 { background: radial-gradient(circle at 35% 30%, #f2f2f2, #9aa3ad); }
+.emb.r1 { background: radial-gradient(circle at 35% 30%, var(--m-bronze1), var(--m-bronze2)); }
+.emb.r2 { background: radial-gradient(circle at 35% 30%, var(--m-silver1), var(--m-silver2)); }
+.emb.r3 { background: radial-gradient(circle at 35% 30%, #bfe0ff, #2f6fc4); color: #fff; text-shadow: none; }
+.emb.r4 { background: radial-gradient(circle at 35% 30%, var(--m-gold1), var(--m-gold2)); }
+.emb.r5 { background: conic-gradient(from 0deg, #ff6b6b, #ffd76a, #6bffb0, #6bc8ff, #c86bff, #ff6b6b); color: #fff; text-shadow: 0 1px 2px #0008; }
+
+/* 対決の一覧 */
+.duels { list-style: none; margin: 0; padding: 0; }
+.duels li a { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.duels li:last-child a { border-bottom: 0; }
+.duels .d { font-size: 12px; color: var(--muted); width: 38px; font-variant-numeric: tabular-nums; }
+.duels .v { font-weight: 700; flex: 1; }
+.pill { font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 9px; border-radius: 99px; color: #fff; background: #8a94a0; white-space: nowrap; }
+.pill.win { background: var(--d-win); } .pill.lose { background: var(--d-lose); } .pill.wait { background: var(--warn); } .pill.open { background: var(--d-main); }
+.hitmark { font-weight: 900; width: 18px; text-align: center; }
+.hitmark.y { color: var(--d-win); } .hitmark.n { color: var(--muted); }
+
+/* 結果の VS 表示 */
+.banner { border-radius: 16px; padding: 14px; text-align: center; color: #fff; margin: 0 0 12px; position: relative; overflow: hidden; }
+.banner.win { background: linear-gradient(120deg, #b07a00, var(--d-gold) 40%, var(--d-gold2) 60%, #b07a00); color: #3a2600; }
+.banner.lose { background: linear-gradient(120deg, #2b2f3a, #4a5060); }
+.banner.draw, .banner.solo { background: linear-gradient(120deg, #3a4757, #5b6b7d); }
+.banner .big { font-size: 30px; font-weight: 900; letter-spacing: .12em; }
+.banner .sub { font-size: 13px; opacity: .9; }
+.banner.win::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff88 50%, transparent 70%);
+  transform: translateX(-100%); animation: shine 2.2s ease-in-out 0.3s 2; }
+@keyframes shine { to { transform: translateX(100%); } }
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; }
+.vs .side { background: var(--bg); border-radius: 12px; padding: 10px 6px; text-align: center; border: 2px solid transparent; }
+.vs .side.won { border-color: var(--d-gold); background: linear-gradient(180deg, #fff6dc, var(--bg)); }
+@media (prefers-color-scheme: dark) { .vs .side.won { background: linear-gradient(180deg, #3a2f12, var(--bg)); } }
+.vs .who { font-size: 12px; color: var(--muted); font-weight: 700; }
+.vs .mk { font-size: 34px; font-weight: 900; line-height: 1.2; }
+.vs .mk.y { color: var(--d-win); } .vs .mk.n { color: var(--muted); }
+.vs .pt { font-size: 13px; font-variant-numeric: tabular-nums; }
+.vs .mid { display: grid; place-items: center; font-weight: 900; font-style: italic; color: var(--d-main); font-size: 18px; }
+.gain { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+.gain span { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--good-bg); color: var(--good); font-weight: 700; }
+.gain span.tot { background: var(--d-main); color: #fff; }
+.combos { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 6px 0; }
+.combos > span { padding: 3px 4px; border-radius: 6px; }
+.combos > span.hit { background: var(--good-bg); outline: 2px solid var(--good); }
+
+/* 入力 */
+.inp { width: 100%; font: inherit; font-size: 20px; font-weight: 700; letter-spacing: .04em; padding: 10px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+.inp:focus { outline: none; border-color: var(--d-main); }
+.keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0; }
+.keys button { font: inherit; font-weight: 800; font-size: 17px; padding: 10px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.keys button.bn { width: auto; height: auto; border-radius: 10px; font-size: 17px; }
+.keys button.op { background: var(--card); }
+.keys button.del { color: var(--bad); }
+.btn.duel { background: linear-gradient(100deg, var(--d-deep), var(--d-main)); color: #fff; }
+.btn.duel:disabled { opacity: .4; }
+
+/* バッジ(メダル) */
+.bgroup { font-size: 13px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; letter-spacing: .06em; }
+.medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 8px; }
+.medal { text-align: center; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); }
+.medal .m { width: 58px; height: 58px; margin: 0 auto 4px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  color: #3a2600; position: relative; box-shadow: inset 0 -3px 0 #0002, 0 2px 6px #0003; text-shadow: 0 1px 0 #fff8; }
+.medal .m::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px dashed #ffffff99; }
+.medal .m.bronze { background: radial-gradient(circle at 35% 30%, var(--m-bronze1), var(--m-bronze2)); }
+.medal .m.silver { background: radial-gradient(circle at 35% 30%, var(--m-silver1), var(--m-silver2)); }
+.medal .m.gold { background: radial-gradient(circle at 35% 30%, var(--m-gold1), var(--m-gold2)); }
+.medal .m.rainbow { background: conic-gradient(from 20deg, #ff6b6b, #ffd76a, #6bffb0, #6bc8ff, #c86bff, #ff6b6b); color: #fff; text-shadow: 0 1px 2px #0009; }
+.medal.lock .m { background: var(--line); color: var(--muted); box-shadow: none; text-shadow: none; }
+.medal.lock .m::after { border-color: var(--muted); opacity: .4; }
+.medal .n { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.medal.lock .n { color: var(--muted); }
+.medal .pg { height: 4px; border-radius: 99px; background: var(--line); margin: 4px 12px 0; overflow: hidden; }
+.medal .pg i { display: block; height: 100%; background: var(--d-main); }
+.medal .c { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* お知らせ(バッジ獲得・ランクアップ・メダルの説明) */
+.sheet { position: fixed; inset: 0; z-index: 20; background: #0009; display: grid; place-items: center; padding: 20px; animation: fade .2s ease-out; }
+.sheet .box { background: var(--card); color: var(--ink); border-radius: 20px; padding: 20px 18px; width: 100%; max-width: 360px; text-align: center;
+  box-shadow: 0 10px 40px #0007; animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); max-height: 85vh; overflow: auto; }
+.sheet .ttl { font-size: 20px; font-weight: 900; color: var(--d-main); letter-spacing: .06em; }
+@media (prefers-color-scheme: dark) { .sheet .ttl { color: #c9a2ff; } }
+.sheet .medal .m { width: 84px; height: 84px; font-size: 20px; }
+.sheet .list { display: grid; gap: 14px; margin: 14px 0; }
+.sheet .desc { font-size: 13px; color: var(--muted); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+
+/* 紙吹雪 */
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .confetti, .banner.win::before { display: none; }
+  .sheet, .sheet .box { animation: none; }
+}
+.keys button.bn1 { background: var(--b1); color: var(--b1i); } .keys button.bn2 { background: var(--b2); color: var(--b2i); }
+.keys button.bn3 { background: var(--b3); color: var(--b3i); } .keys button.bn4 { background: var(--b4); color: var(--b4i); }
+.keys button.bn5 { background: var(--b5); color: var(--b5i); } .keys button.bn6 { background: var(--b6); color: var(--b6i); }
+.keys button:active { transform: scale(.94); }
