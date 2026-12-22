@@ -40,7 +40,7 @@ const LOOK = {
   man1: ['yen'], man5: ['yen', '5'], man10x: ['diamond'], pt100: ['star', '100'], pt500: ['star', '500'], ana: ['lens'],
   nige10: ['arrow', '10'], inbreak: ['buoy'], inbreak10: ['buoy', '10'], six: ['boat', '6'],
   v5: ['map', '5'], v12: ['map', '12'], v24: ['map', '24'], vhit12: ['compass'],
-  'k-sashi': ['w:差し'], 'k-makuri': ['w:まくり'], 'k-makurizashi': ['w:まくり|差し'], 'k-nuki': ['w:抜き'], 'k-megumare': ['w:恵まれ'], 'k-all': ['w:制覇'],
+  'k-sashi': ['k:sashi'], 'k-makuri': ['k:makuri'], 'k-makurizashi': ['k:makurizashi'], 'k-nuki': ['k:nuki'], 'k-megumare': ['k:megumare'], 'k-all': ['k:all'],
   morning: ['sun'], night: ['moon'], r12: ['crown', '12R'], day5: ['calendar', '5'], plus: ['chart'],
 };
 
@@ -64,19 +64,50 @@ function hexMedal(tier, inner, size, noWaves = false, clipInner = false) {
 <g clip-path="url(#c${id})"><rect width="100" height="110" fill="url(#w${id})"/>${waves}${clipInner ? inner : ''}</g>${clipInner ? '' : inner}</svg>`;
 }
 
-// 決まり手: その言葉を太い斜めの金文字で(12/22 ユーザー:「一目で差しと分かるもの」「名前は単体の言葉で」)
-const SPEED = '<g stroke="#ffffff" stroke-linecap="round" opacity=".35"><path d="M10 40h18" stroke-width="2"/><path d="M6 50h14" stroke-width="1.6"/><path d="M12 72h16" stroke-width="2"/><path d="M8 80h10" stroke-width="1.4"/></g>';
-function word(lines) {
-  const id = `kw${uid++}`;
-  const sizes = lines.map((l) => (l.length >= 3 ? 20 : l.length === 2 ? 30 : 40));
-  const total = sizes.reduce((x, y) => x + y, 0) + (lines.length - 1) * 2;
-  let y = 55 - total / 2;
-  const texts = lines.map((l, i) => {
-    y += sizes[i];
-    const t = `<text x="50" y="${(y - sizes[i] * 0.12).toFixed(1)}" text-anchor="middle" font-size="${sizes[i]}" font-weight="900" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif" fill="url(#${id})" stroke="#1a1030" stroke-width="${(sizes[i] / 6).toFixed(1)}" paint-order="stroke" stroke-linejoin="round" letter-spacing="-1">${l}</text>`;
-    y += 2; return t;
-  }).join('');
-  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffd24a"/><stop offset="1" stop-color="#d08a00"/></linearGradient></defs>${SPEED}<g transform="skewX(-10) translate(9 0)">${texts}</g>`;
+// 決まり手: ボートを上から見たイラスト(12/22 ユーザー確認済み)。金色=勝った艇、白=ほかの艇、オレンジの丸=ターンマーク。
+// 艇はすべて同じ向き、マークの外側を反時計回りに回る。軌道は「直線→U字→直線」
+// ボート(上から見た形・右向き・長さ約30)。hull: 船体の色
+function boat(x, y, rot, hull, s = 1, helmet = '#e53935') {
+  const edge = hull === '#ffffff' || hull === '#eef2f6' ? '#5d6b7a' : '#3a2600';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+  <path d="M16 0 C12 -3 8 -6.5 2 -7 H-12 Q-15 -7 -15 -4.5 V4.5 Q-15 7 -12 7 H2 C8 6.5 12 3 16 0z" fill="${hull}" stroke="${edge}" stroke-width="1.2"/>
+  <path d="M10 0 C7 -2 4 -3.6 0 -3.8" fill="none" stroke="${edge}" stroke-width=".8" opacity=".5"/><path d="M10 0 C7 2 4 3.6 0 3.8" fill="none" stroke="${edge}" stroke-width=".8" opacity=".5"/>
+  <rect x="-18.5" y="-2.6" width="4" height="5.2" rx="1" fill="#2a2a2a"/>
+  <circle cx="-5" cy="0" r="3.6" fill="${helmet}" stroke="#fff" stroke-width="1"/></g>`;
+}
+const wake = (d, w = 5, op = 0.75) => `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${w}" stroke-linecap="round" opacity="${op * 0.35}"/><path d="${d}" fill="none" stroke="#ffffff" stroke-width="${w * 0.45}" stroke-linecap="round" opacity="${op}"/>`;
+const spray = (x, y, r = 1) => [[0, 0, 2.2], [4, -3, 1.6], [-3, -4, 1.4], [6, 2, 1.2], [1, 5, 1.5], [-5, 2, 1.1], [3, -7, 1]].map(([dx, dy, rr]) => `<circle cx="${x + dx * r}" cy="${y + dy * r}" r="${rr * r}" fill="#fff" opacity=".85"/>`).join('');
+const buoy = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#ff7a1a" stroke="#fff" stroke-width="2"/><path d="M${x - 6} ${y} h12" stroke="#fff" stroke-width="2"/>`;
+const GOLD = '#ffc928', W = '#ffffff';
+// 全部同じ配置(このあと全体を180度回す): ターンマーク(34,40)。艇はマークを反時計回りに回る。
+// 軌道は「直線 → マークを中心にした半円(だ円) → 直線」のきれいな形。航跡は必ずマークの外側を通る
+const IN = 52, MID = 63, OUT = 70, MK = buoy(34, 40);
+const turn = (top, bottom, endX) => { const ry = (bottom - top) / 2, rx = Math.min(ry, 15); return `M66 ${top} H34 A${rx} ${ry} 0 0 0 34 ${bottom} H${endX}`; };
+const SCENE = {
+  // 差し: 白い艇は大きくふくらみ(外)、金色の艇がマークのすぐ外側を小さく回って内から前へ
+  sashi: wake(turn(18, OUT, 36), 4, 0.4) + boat(49, OUT, 0, W, 0.9) + MK
+       + wake(turn(28, IN, 48), 6) + boat(61, IN, 0, GOLD, 0.95),
+  // まくり: 白い艇がマークを小さく回る外を、金色の艇が大きく回って前へ
+  makuri: wake(turn(28, IN, 37), 4, 0.4) + boat(50, IN, 0, W, 0.9) + MK
+        + wake(turn(18, OUT, 48), 6) + boat(61, OUT, 0, GOLD, 0.95),
+  // まくり差し: 内の白い艇と外の白い艇の間に、金色の艇が割って入る
+  makurizashi: wake(turn(29, 51, 40), 3.5, 0.35) + boat(50, 51, 0, W, 0.7) + wake(turn(12, 80, 38), 3.5, 0.35) + boat(48, 80, 0, W, 0.7) + MK
+             + wake(turn(21, 65, 49), 6) + boat(62, 65, 0, GOLD, 0.95),
+  // 抜き: 直線で、金色の艇が白い艇を追い抜く
+  nuki: wake('M14 ' + IN + ' H30', 5, 0.45) + boat(44, IN, 0, W, 0.9) + wake('M12 ' + (OUT - 2) + ' C24 ' + (OUT - 2) + ' 34 ' + OUT + ' 46 ' + OUT, 6) + boat(60, OUT, 0, GOLD, 0.95)
+      + '<g stroke="#fff" stroke-linecap="round" opacity=".45"><path d="M22 36h16" stroke-width="1.6"/><path d="M26 86h14" stroke-width="1.6"/></g>',
+  // 恵まれ: 前の白い艇がひっくり返り、金色の艇がそのまま上へ
+  megumare: `<g transform="translate(46 ${IN}) scale(.9)"><path d="M16 0 C12 -3 8 -6.5 2 -7 H-12 Q-15 -7 -15 -4.5 V4.5 Q-15 7 -12 7 H2 C8 6.5 12 3 16 0z" fill="#8a96a3" stroke="#3a4250" stroke-width="1.2"/></g>` + spray(58, IN - 2, 1.2)
+          + '<path d="M41 49l10 10M51 49l-10 10" stroke="#ff5a4f" stroke-width="3" stroke-linecap="round"/>' + wake('M14 ' + OUT + ' H44', 6) + boat(60, OUT, 0, GOLD, 0.95),
+  // 決まり手制覇: 1〜6号艇がそろって走る
+  all: C6.map((c, i) => { const j = 5 - i; return boat(38 + (j % 2) * 24, 36 + Math.floor(j / 2) * 18 + (j % 2) * 6, 0, i === 1 ? '#3a3a3a' : c, 0.6, i === 0 ? '#e53935' : '#fff'); }).join(''),
+};
+
+function scene(key) {
+  const id = `ks${uid++}`;
+  return `<defs><radialGradient id="${id}" cx=".45" cy=".5" r=".65"><stop offset="0" stop-color="#1f6fb8"/><stop offset=".6" stop-color="#0f3f7e"/><stop offset="1" stop-color="#0a2552"/></radialGradient></defs><rect width="100" height="110" fill="url(#${id})"/>
+<g stroke="#ffffff" stroke-width=".8" fill="none" opacity=".12"><path d="M0 30q12-4 25 0t25 0 25 0 25 0"/><path d="M0 50q12-4 25 0t25 0 25 0 25 0"/><path d="M0 70q12-4 25 0t25 0 25 0 25 0"/><path d="M0 90q12-4 25 0t25 0 25 0 25 0"/></g>
+<g transform="translate(50 55) rotate(180) scale(.86) translate(-50 -53)">${SCENE[key]}</g>`;
 }
 
 /** バッジの絵。got でない時は「?」 */
@@ -84,7 +115,7 @@ export function badgeSvg(b, size = 64) {
   const tier = b.got ? b.tier : 'lock';
   const [icon, num] = LOOK[b.id] || ['star'];
   const ink = INK[tier];
-  if (tier !== 'lock' && icon.startsWith('w:')) return hexMedal(tier, word(icon.slice(2).split('|')), size, true, true);
+  if (tier !== 'lock' && icon.startsWith('k:')) return hexMedal(tier, scene(icon.slice(2)), size, true, true);
   const inner = tier === 'lock'
     ? '<text x="50" y="62" text-anchor="middle" font-size="26" font-weight="800" fill="#9aa5b1" font-family="-apple-system,sans-serif">?</text>'
     : `<g transform="translate(50 ${num ? 40 : 46}) scale(${num ? 1.2 : 1.45})" fill="none" stroke="${ink}" stroke-width="${num ? 2 : 1.8}" stroke-linecap="round" stroke-linejoin="round" style="color:${ink}">${ICON[icon] || ICON.star}</g>`
