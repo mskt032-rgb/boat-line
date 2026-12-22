@@ -3,6 +3,7 @@ import { VENUE_NAME, VENUE_SITE } from '../js/venues.js';
 import { jstDate, deadlineMs, jstParts, addDays } from '../js/time.js';
 import { expand, MAX_POINTS } from './notation.js';
 import { judgeDuel, summarizeDuels, RANKS, BONUS, TIER_NAME } from './score.js';
+import { badgeSvg, rankSvg } from './badge.js';
 
 const app = document.getElementById('app');
 const DATA = '../data';
@@ -48,7 +49,7 @@ function finished() {
 // ---------- 部品 ----------
 function medal(b, big) {
   const prog = !b.got && b.goal > 1 ? `<div class="pg"><i style="width:${Math.round((b.value / b.goal) * 100)}%"></i></div><div class="c">${b.value}/${b.goal}</div>` : '';
-  return `<button class="medal${b.got ? '' : ' lock'}" data-badge="${b.id}" type="button"><div class="m ${b.tier}">${esc(b.got || big ? b.mark : '?')}</div><div class="n">${esc(b.name)}</div>${big ? '' : prog}</button>`;
+  return `<button class="medal${b.got ? '' : ' lock'}" data-badge="${b.id}" type="button">${badgeSvg(b, big ? 96 : 64)}<div class="n">${esc(b.name)}</div>${big ? '' : prog}</button>`;
 }
 function hero(s) {
   const ri = RANKS.indexOf(s.rank);
@@ -57,7 +58,7 @@ function hero(s) {
       <div style="font-weight:800;margin-bottom:4px">次の ${esc(s.next.name)} まで</div>
       <div class="lab"><span>対決</span><span>${Math.min(s.races, s.next.races)} / ${s.next.races}戦</span></div>${bar(s.races, s.next.races)}
       ${s.next.pt ? `<div class="lab"><span>ポイント</span><span>${Math.min(s.pt, s.next.pt)} / ${s.next.pt}pt</span></div>${bar(s.pt, s.next.pt)}` : ''}</div>` : '<div class="nx">最高ランクです。</div>';
-  return `<div class="hero"><div class="row1"><div class="emb r${ri}">${esc(s.rank.name.replace('級', ''))}</div>
+  return `<div class="hero"><div class="row1"><div class="emb">${rankSvg(s.rank.name, ri, 72)}</div>
     <div><div class="who">あなたのランク</div><div class="rk">${esc(s.rank.name)}</div></div></div>
     <div class="nums"><div><b>${s.pt.toLocaleString()}</b><span>ポイント</span></div><div><b>${s.races}</b><span>対決</span></div><div><b>${s.win}-${s.lose}-${s.draw}</b><span>勝-負-分</span></div></div>${nx}</div>`;
 }
@@ -103,7 +104,7 @@ function announce(s) {
   const rankUp = seen && ri > (seen.rank ?? 0);
   if (!fresh.length && !rankUp) return;
   saveSeen({ badges: got, rank: ri });
-  sheet(`${rankUp ? `<div class="ttl">ランクアップ!</div><div style="margin:12px auto"><div class="emb r${ri}" style="margin:0 auto">${esc(s.rank.name.replace('級', ''))}</div></div><p><b>${esc(s.rank.name)}</b> になりました</p>` : ''}
+  sheet(`${rankUp ? `<div class="ttl">ランクアップ!</div><div style="margin:12px auto"><div class="emb" style="margin:0 auto;width:auto;height:auto">${rankSvg(s.rank.name, ri, 110)}</div></div><p><b>${esc(s.rank.name)}</b> になりました</p>` : ''}
     ${fresh.length ? `<div class="ttl">${seen ? 'バッジ獲得!' : 'これまでのバッジ'}</div>${fresh.length === 1 ? `<div class="list">${medal(fresh[0], true)}<div class="desc">${esc(fresh[0].desc)}</div></div>` : `<div class="medals" style="margin:14px 0">${fresh.map((b) => medal(b)).join('')}</div><p class="desc">${fresh.length}個。「戦績」でメダルを押すと取り方が見られます。</p>`}` : ''}`);
   confetti();
 }
@@ -240,7 +241,7 @@ async function viewMe() {
   await settle();
   const done = finished();
   const s = summarizeDuels(done);
-  const recent = done.slice(-20).reverse().map((d) => { const j = judgeDuel(d.combos, d.app, d.result); const [dt, jcd, rno] = d.key.split('-'); return `<li><a href="#/r/${dt}/${jcd}/${rno}"><span class="d">${md(dt)}</span><span class="v">${esc(VENUE_NAME[jcd])} ${rno}R <span class="na">${combo(d.result.combo)} ${d.result.payout.toLocaleString()}円</span></span><span class="hitmark ${j.my.hit ? 'y' : 'n'}">${j.my.hit ? '◯' : '×'}</span><span class="pill ${OUT[j.outcome][1]}">${OUT[j.outcome][0]}</span></a></li>`; }).join('');
+  const recent = done.slice(-20).reverse().map((d) => { const j = judgeDuel(d.combos, d.app, d.result); const [dt, jcd, rno] = d.key.split('-'); return `<li><a href="#/r/${dt}/${jcd}/${rno}"><span class="d">${md(dt)}</span><span class="v">${esc(VENUE_NAME[jcd])} ${rno}R<br><span class="na" style="white-space:nowrap">${combo(d.result.combo)} ${d.result.payout.toLocaleString()}円</span></span><span class="hitmark ${j.my.hit ? 'y' : 'n'}">${j.my.hit ? '◯' : '×'}</span><span class="pill ${OUT[j.outcome][1]}">${OUT[j.outcome][0]}</span></a></li>`; }).join('');
   const groups = [...new Set(s.allBadges.map((b) => b.group))];
   app.innerHTML = `${hero(s)}
     <div class="card"><h2>あなた vs BOAT LINE</h2><div class="tbl-wrap"><table class="t"><thead><tr><th class="l"></th><th>的中率</th><th>回収率</th></tr></thead><tbody>
@@ -257,7 +258,7 @@ async function viewMe() {
   app.querySelectorAll('[data-badge]').forEach((el) => el.addEventListener('click', () => {
     const b = s.allBadges.find((x) => x.id === el.dataset.badge);
     const when = b.when ? (() => { const [d, j, r] = b.when.split('-'); return `${md(d)} ${VENUE_NAME[j] || ''}${r}R で獲得`; })() : (b.goal > 1 ? `いま ${b.value} / ${b.goal}` : 'まだ取っていません');
-    sheet(`<div class="ttl">${esc(b.name)}</div><div style="margin:12px 0">${medal({ ...b, got: true }, true).replace('<div class="n">' + esc(b.name) + '</div>', '')}</div>
+    sheet(`<div class="ttl">${esc(b.name)}</div><div style="margin:12px 0">${badgeSvg({ ...b, got: true }, 110)}</div>
       <p>${esc(b.desc)}</p><p class="desc">${TIER_NAME[b.tier]}メダル ・ ${esc(when)}</p>`);
   }));
   announce(s);

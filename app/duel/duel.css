@@ -26,15 +26,8 @@
 .hero .nx { font-size: 12px; margin-top: 10px; }
 .hero .nx .lab { display: flex; justify-content: space-between; opacity: .9; }
 
-/* ランクの紋章 */
-.emb { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px;
-  color: #3a2600; box-shadow: 0 0 0 3px #ffffff55, 0 4px 12px #0005; text-shadow: 0 1px 0 #fff8; }
-.emb.r0 { background: radial-gradient(circle at 35% 30%, #f2f2f2, #9aa3ad); }
-.emb.r1 { background: radial-gradient(circle at 35% 30%, var(--m-bronze1), var(--m-bronze2)); }
-.emb.r2 { background: radial-gradient(circle at 35% 30%, var(--m-silver1), var(--m-silver2)); }
-.emb.r3 { background: radial-gradient(circle at 35% 30%, #bfe0ff, #2f6fc4); color: #fff; text-shadow: none; }
-.emb.r4 { background: radial-gradient(circle at 35% 30%, var(--m-gold1), var(--m-gold2)); }
-.emb.r5 { background: conic-gradient(from 0deg, #ff6b6b, #ffd76a, #6bffb0, #6bc8ff, #c86bff, #ff6b6b); color: #fff; text-shadow: 0 1px 2px #0008; }
+/* ランクの紋章(絵は badge.js) */
+.emb { flex: none; display: grid; place-items: center; filter: drop-shadow(0 4px 8px #0006); }
 
 /* 対決の一覧 */
 .duels { list-style: none; margin: 0; padding: 0; }
@@ -89,15 +82,8 @@
 .bgroup { font-size: 13px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; letter-spacing: .06em; }
 .medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 8px; }
 .medal { text-align: center; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); }
-.medal .m { width: 58px; height: 58px; margin: 0 auto 4px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px;
-  color: #3a2600; position: relative; box-shadow: inset 0 -3px 0 #0002, 0 2px 6px #0003; text-shadow: 0 1px 0 #fff8; }
-.medal .m::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px dashed #ffffff99; }
-.medal .m.bronze { background: radial-gradient(circle at 35% 30%, var(--m-bronze1), var(--m-bronze2)); }
-.medal .m.silver { background: radial-gradient(circle at 35% 30%, var(--m-silver1), var(--m-silver2)); }
-.medal .m.gold { background: radial-gradient(circle at 35% 30%, var(--m-gold1), var(--m-gold2)); }
-.medal .m.rainbow { background: conic-gradient(from 20deg, #ff6b6b, #ffd76a, #6bffb0, #6bc8ff, #c86bff, #ff6b6b); color: #fff; text-shadow: 0 1px 2px #0009; }
-.medal.lock .m { background: var(--line); color: var(--muted); box-shadow: none; text-shadow: none; }
-.medal.lock .m::after { border-color: var(--muted); opacity: .4; }
+.medal svg { display: block; margin: 0 auto 2px; filter: drop-shadow(0 2px 3px #0003); }
+.medal.lock svg { filter: none; }
 .medal .n { font-size: 12px; font-weight: 700; line-height: 1.3; }
 .medal.lock .n { color: var(--muted); }
 .medal .pg { height: 4px; border-radius: 99px; background: var(--line); margin: 4px 12px 0; overflow: hidden; }
@@ -110,7 +96,6 @@
   box-shadow: 0 10px 40px #0007; animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); max-height: 85vh; overflow: auto; }
 .sheet .ttl { font-size: 20px; font-weight: 900; color: var(--d-main); letter-spacing: .06em; }
 @media (prefers-color-scheme: dark) { .sheet .ttl { color: #c9a2ff; } }
-.sheet .medal .m { width: 84px; height: 84px; font-size: 20px; }
 .sheet .list { display: grid; gap: 14px; margin: 14px 0; }
 .sheet .desc { font-size: 13px; color: var(--muted); }
 @keyframes fade { from { opacity: 0; } }
