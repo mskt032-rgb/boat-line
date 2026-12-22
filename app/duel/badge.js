@@ -30,6 +30,12 @@ const ICON = {
   crown: '<path d="M-9 -4l4.5 4L0 -7l4.5 7L9 -4 7 7H-7z"/>',
   calendar: '<rect x="-8.5" y="-7" width="17" height="16" rx="2"/><path d="M-8.5 -2h17M-4 -10v5M4 -10v5"/><circle cx="0" cy="3.5" r="1.6" fill="currentColor"/>',
   chart: '<path d="M-9 9V-9M-9 9h18"/><path d="M-6 4l4-4 3 3 6-7"/><path d="M3 -4h4v4"/>',
+  sashi: '<path d="M8 -8H2a6 6 0 0 0-6 6v10"/><path d="M-8 4l4 5 4-5"/><circle cx="7" cy="4" r="2.4" fill="currentColor"/>',
+  makuri: '<path d="M-9 8C-9 -6 4 -11 9 -2"/><path d="M9 -8v6h-6"/><circle cx="0" cy="5" r="2.4" fill="currentColor"/>',
+  makurizashi: '<path d="M-9 9c0-7 4-10 9-9s9-3 9-9"/><path d="M4 -9h5v5"/><circle cx="-1" cy="-5" r="2.2" fill="currentColor"/><circle cx="1" cy="6" r="2.2" fill="currentColor"/>',
+  nuki: '<path d="M-9 -4h13M0 -8l4 4-4 4"/><path d="M-9 5h17M4 1l4 4-4 4"/>',
+  clover: '<circle cx="0" cy="-5" r="4"/><circle cx="5" cy="0" r="4"/><circle cx="0" cy="5" r="4"/><circle cx="-5" cy="0" r="4"/><path d="M0 0l5 10"/>',
+  hexall: '<path d="M0 -10 8.7 -5v10L0 10-8.7 5v-10z"/><circle r="2.5" fill="currentColor"/>',
   up: '<path d="M0 -10v20M-7 -3l7-7 7 7"/><path d="M-7 4l7-7 7 7" opacity=".6"/>',
 };
 // バッジごとの絵柄と、小さく添える数字
@@ -40,6 +46,7 @@ const LOOK = {
   man1: ['yen'], man5: ['yen', '5'], man10x: ['diamond'], pt100: ['star', '100'], pt500: ['star', '500'], ana: ['lens'],
   nige10: ['arrow', '10'], inbreak: ['buoy'], inbreak10: ['buoy', '10'], six: ['boat', '6'],
   v5: ['map', '5'], v12: ['map', '12'], v24: ['map', '24'], vhit12: ['compass'],
+  'k-sashi': ['sashi', '差し'], 'k-makuri': ['makuri', 'まくり'], 'k-makurizashi': ['makurizashi', 'まくり差し'], 'k-nuki': ['nuki', '抜き'], 'k-megumare': ['clover', '恵まれ'], 'k-all': ['hexall', '6'],
   morning: ['sun'], night: ['moon'], r12: ['crown', '12R'], day5: ['calendar', '5'], plus: ['chart'],
 };
 
@@ -71,7 +78,7 @@ export function badgeSvg(b, size = 64) {
   const inner = tier === 'lock'
     ? '<text x="50" y="62" text-anchor="middle" font-size="26" font-weight="800" fill="#9aa5b1" font-family="-apple-system,sans-serif">?</text>'
     : `<g transform="translate(50 ${num ? 40 : 46}) scale(${num ? 1.2 : 1.45})" fill="none" stroke="${ink}" stroke-width="${num ? 2 : 1.8}" stroke-linecap="round" stroke-linejoin="round" style="color:${ink}">${ICON[icon] || ICON.star}</g>`
-      + (num ? `<text x="50" y="${num.length > 2 ? 78 : 79}" text-anchor="middle" font-size="${num.length > 2 ? 13 : 15}" font-weight="900" fill="${ink}" font-family="-apple-system,sans-serif" stroke="#0a2a55" stroke-width="3" paint-order="stroke">${num}</text>` : '');
+      + (num ? `<text x="50" y="${num.length > 2 ? 78 : 79}" text-anchor="middle" font-size="${num.length > 4 ? 10 : num.length > 2 ? 12 : 15}" font-weight="900" fill="${ink}" font-family="-apple-system,sans-serif" stroke="#0a2a55" stroke-width="3" paint-order="stroke">${num}</text>` : '');
   return hexMedal(tier, inner, size);
 }
 

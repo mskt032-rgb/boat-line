@@ -63,6 +63,12 @@ export const BADGES = [
   B('inbreak', '読み', 'イン崩し', '1号艇以外が1着のレースを当てる', 'bronze', '崩', 1, (s) => s.outHits),
   B('inbreak10', '読み', 'イン崩し名人', '1号艇以外が1着のレースを10回当てる', 'gold', '崩10', 10, (s) => s.outHits),
   B('six', '読み', '大外一気', '6号艇が1着のレースを当てる', 'gold', '六', 1, (s) => s.sixHits),
+  B('k-sashi', '決まり手', '差しを読む', '「差し」で決まったレースを当てる', 'silver', '差', 1, (s) => s.k['差し'] || 0),
+  B('k-makuri', '決まり手', 'まくりを読む', '「まくり」で決まったレースを当てる', 'silver', '捲', 1, (s) => s.k['まくり'] || 0),
+  B('k-makurizashi', '決まり手', 'まくり差しを読む', '「まくり差し」で決まったレースを当てる', 'silver', '捲差', 1, (s) => s.k['まくり差し'] || 0),
+  B('k-nuki', '決まり手', '抜きを読む', '「抜き」で決まったレースを当てる', 'gold', '抜', 1, (s) => s.k['抜き'] || 0),
+  B('k-megumare', '決まり手', '恵まれ', '「恵まれ」で決まったレースを当てる', 'gold', '恵', 1, (s) => s.k['恵まれ'] || 0),
+  B('k-all', '決まり手', '決まり手制覇', '逃げ・差し・まくり・まくり差し・抜き・恵まれ の6つ全部で当てる', 'rainbow', '全', 6, (s) => Object.keys(s.k).length),
   B('v5', '場', '5場で対決', '5つの場で対決する', 'bronze', '5場', 5, (s) => s.venues.size),
   B('v12', '場', '12場で対決', '12の場で対決する', 'silver', '12場', 12, (s) => s.venues.size),
   B('v24', '場', '全国制覇', '全24場で対決する', 'rainbow', '全国', 24, (s) => s.venues.size),
@@ -83,7 +89,7 @@ export function summarizeDuels(duels) {
   let pt = 0, hits = 0, stake = 0, ret = 0, appHits = 0, appStake = 0, appRet = 0, appRaces = 0;
   let win = 0, lose = 0, draw = 0, streak = 0, bestStreak = 0, manHits = 0, hitRow = 0;
   const st = { n: 0, win: 0, bestWin: 0, overWin: 0, hits: 0, bestHitRow: 0, tight4: 0, pin1: 0, man: 0, man10x: 0, maxPt: 0, ana: 0,
-    nigeHits: 0, outHits: 0, sixHits: 0, venues: new Set(), hitVenues: new Set(), morningHit: 0, nightHit: 0, r12Hit: 0, maxPerDay: 0, stake: 0, ret: 0 };
+    nigeHits: 0, outHits: 0, sixHits: 0, k: {}, venues: new Set(), hitVenues: new Set(), morningHit: 0, nightHit: 0, r12Hit: 0, maxPerDay: 0, stake: 0, ret: 0 };
   const perDay = new Map();
   const earned = new Map();
   duels.forEach((d) => {
@@ -117,6 +123,8 @@ export function summarizeDuels(duels) {
       if ((d.result.popularity || 0) > 50) st.ana++;
       if (head === '1') st.nigeHits++; else st.outHits++;
       if (head === '6') st.sixHits++;
+      const km = d.result.kimarite;
+      if (km && ['逃げ', '差し', 'まくり', 'まくり差し', '抜き', '恵まれ'].includes(km)) st.k[km] = (st.k[km] || 0) + 1;
       if (jcd) st.hitVenues.add(jcd);
       if (hh < 10) st.morningHit++;
       if (hh >= 18) st.nightHit++;

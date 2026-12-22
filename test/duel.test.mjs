@@ -43,3 +43,12 @@ test('バッジ: 取った時と進み具合', async () => {
   const n10 = s.allBadges.find((b) => b.id === 'n10'); assert.equal(n10.value, 2); assert.equal(n10.got, false);
   assert.equal(s.badges.find((b) => b.id === 'six').when, '20261219-02-1');
 });
+
+test('バッジ: 決まり手', () => {
+  const d = (k, combo, kimarite) => ({ key: k, deadline: '20261222 12:00', combos: [combo], app: ['1-2-3'], result: { combo, payout: 1000, kimarite } });
+  const s = summarizeDuels([d('20261222-01-1', '2-1-3', '差し'), d('20261222-01-2', '3-1-2', 'まくり'), d('20261222-01-3', '4-1-2', '抜き')]);
+  const got = new Set(s.badges.map((b) => b.id));
+  assert.ok(got.has('k-sashi') && got.has('k-makuri') && got.has('k-nuki'));
+  assert.ok(!got.has('k-makurizashi'));
+  assert.equal(s.allBadges.find((b) => b.id === 'k-all').value, 3);
+});

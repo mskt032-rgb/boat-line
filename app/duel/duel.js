@@ -219,6 +219,18 @@ async function viewRace(date, jcd, rno) {
 // 締切後で結果の出た対決に、結果と BOAT LINE の買い目を書き込む(以後は読み直さない)
 async function settle() {
   const all = loadAll(); let changed = false;
+  // 12/22 より前に結果を書き込んだ対決は、決まり手と人気を持っていないので、残っているデータから一度だけ足す
+  for (const [k, v] of Object.entries(all)) {
+    if (!v.final?.result || 'kimarite' in v.final.result) continue;
+    const [date, jcd, rno] = k.split('-');
+    if (date < addDays(jstDate(), -40)) { v.final.result.kimarite = null; changed = true; continue; }
+    const doc = await getJson(`${date}/${jcd}.json`);
+    const d = doc?.races?.[rno]?.result?.data;
+    if (!doc) continue;
+    v.final.result.kimarite = d?.kimarite ?? null;
+    if (v.final.result.popularity == null) v.final.result.popularity = d?.trifecta?.popularity ?? null;
+    changed = true;
+  }
   const pending = Object.entries(all).filter(([, v]) => !v.final);
   for (const [k, v] of pending) {
     const [date, jcd, rno] = k.split('-');
@@ -229,7 +241,7 @@ async function settle() {
     const race = doc?.races?.[rno]; const res = resultOf(race);
     if (race?.result?.canceled) { v.final = { canceled: true }; changed = true; continue; }
     if (!res) continue;
-    v.final = { result: { combo: res.combo, payout: res.payout || 0, popularity: res.popularity ?? null }, app: race.auto?.bets?.A5 || null };
+    v.final = { result: { combo: res.combo, payout: res.payout || 0, popularity: res.popularity ?? null, kimarite: race.result.data?.kimarite ?? null }, app: race.auto?.bets?.A5 || null };
     changed = true;
   }
   if (changed) saveAll(all);
