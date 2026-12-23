@@ -169,7 +169,7 @@ async function viewRace(date, jcd, rno) {
       const man = j.my.hit && result.payout >= 10000;
       const tot = j.my.pt + (j.outcome === 'win' ? BONUS.win : 0) + (man ? BONUS.man : 0);
       const big = { win: '勝利!', lose: '敗北', draw: '引き分け', solo: '結果' }[j.outcome];
-      const sub = { win: 'BOAT LINE に勝ちました', lose: 'BOAT LINE の勝ち', draw: j.my.hit ? '両方的中・同点' : '両方はずれ', solo: 'このレースは BOAT LINE の予想の記録がありません' }[j.outcome];
+      const sub = { win: 'BOAT LINE に勝ちました', lose: 'BOAT LINE の勝ち', draw: j.my.hit ? '両方的中' : '両方はずれ', solo: 'このレースは BOAT LINE の予想の記録がありません' }[j.outcome];
       party = j.outcome === 'win' || j.my.hit;
       body = `<div class="banner ${j.outcome}"><div class="big">${big}</div><div class="sub">${sub}</div></div>
         <div class="card"><div class="row between" style="margin-bottom:10px"><b>結果</b><span>${combo(result.combo, false)} <b>${result.payout ? `${result.payout.toLocaleString()}円` : ''}</b>${result.popularity ? ` <span class="na">${result.popularity}番人気</span>` : ''}</span></div>

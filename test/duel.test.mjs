@@ -25,6 +25,8 @@ test('ポイントと勝敗', () => {
   assert.equal(judgeDuel(['1-2-3'], ['1-3-2'], res).outcome, 'win');
   assert.equal(judgeDuel(['1-3-2'], ['1-2-3'], res).outcome, 'lose');
   assert.equal(judgeDuel(['1-2-3'], null, res).outcome, 'solo');
+  assert.equal(judgeDuel(['1-2-3'], ['1-2-3', '1-3-2', '2-1-3'], res).outcome, 'draw'); // 両方当たりは点数に関係なく引き分け
+  assert.equal(judgeDuel(['1-2-3', '1-3-2', '2-1-3'], ['1-2-3'], res).outcome, 'draw');
   const s = summarizeDuels([{ combos: ['1-2-3'], app: ['1-3-2'], result: res }]);
   assert.equal(s.races, 1); assert.equal(s.hits, 1); assert.equal(s.win, 1);
 });

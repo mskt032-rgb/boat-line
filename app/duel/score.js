@@ -16,7 +16,7 @@ export function judgeDuel(mine, app, result) {
   let outcome = 'draw';
   if (my.hit && !ap.hit) outcome = 'win';
   else if (!my.hit && ap.hit) outcome = 'lose';
-  else if (my.hit && ap.hit) outcome = my.pt > ap.pt ? 'win' : my.pt < ap.pt ? 'lose' : 'draw';
+  // 両方当たりは引き分け(12/23 ユーザー指定:「お互い当たったのに負けるのやめさせて」)
   return { my, app: ap, outcome };
 }
 
